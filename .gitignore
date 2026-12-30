@@ -1,0 +1,16 @@
+# build
+.gradle/
+.kotlin/
+build/
+
+# test client: worlds, logs, configs
+run/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

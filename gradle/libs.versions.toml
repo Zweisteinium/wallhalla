@@ -1,0 +1,23 @@
+[versions]
+mod-version = "0.1.0"
+
+# Fabric (https://fabricmc.net/develop)
+jdk = "25"
+minecraft = "26.3"
+fabric-loader = "0.19.5"
+
+# Loom (https://github.com/FabricMC/fabric-loom)
+loom = "1.20.1"
+
+# Kotlin (https://github.com/FabricMC/fabric-language-kotlin)
+kotlin = "2.5.0"
+fabric-kotlin = "1.14.4+kotlin.2.5.0"
+
+[libraries]
+# Fabric base
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
+fabric-kotlin = { module = "net.fabricmc:fabric-language-kotlin", version.ref = "fabric-kotlin" }
+
+[plugins]
+fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loom" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

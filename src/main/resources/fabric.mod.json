@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "wallhalla",
+  "version": "${version}",
+  "name": "Wallhalla",
+  "description": "Meteor addon that goes through walls and senses players.",
+  "authors": ["Zweisteinium"],
+  "license": "GPL-3.0-only",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["wallhalla.Wallhalla"]
+  },
+  "custom": {
+    "meteor-client:color": "150,110,255"
+  },
+  "depends": {
+    "java": ">=25",
+    "minecraft": ">=26.3 <26.5-",
+    "fabric-language-kotlin": "*",
+    "meteor-client": "*"
+  }
+}
