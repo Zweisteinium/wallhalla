@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "wallhalla.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["PayloadMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

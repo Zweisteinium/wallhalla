@@ -7,6 +7,8 @@ import meteordevelopment.meteorclient.systems.modules.Modules
 import wallhalla.modules.Clip
 import wallhalla.modules.MoveFix
 import wallhalla.modules.PlayerTracker
+import wallhalla.recon.Recon
+import wallhalla.recon.ServerTraces
 
 val CATEGORY = Category("Wallhalla")
 
@@ -15,6 +17,8 @@ class Wallhalla : MeteorAddon() {
         Modules.get().add(Clip())
         Modules.get().add(MoveFix())
         Modules.get().add(PlayerTracker())
+        Modules.get().add(Recon())
+        MeteorClient.EVENT_BUS.subscribe(ServerTraces)
         MeteorClient.EVENT_BUS.subscribe(WaypointExtras)
     }
 

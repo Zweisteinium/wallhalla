@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import wallhalla.CATEGORY
+import wallhalla.debug
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -83,6 +84,7 @@ class Clip : Module(CATEGORY, "clip", "Takes you through walls, floors and ceili
         val player = mc.player!!
         if (expected?.let { it.distanceTo(player.position()) > 1 } == true) {
             error("The server put you back.")
+            debug { "clip expected $expected but at ${player.position()}" }
             onActivate()
         }
         if (steps.isNotEmpty()) player.setDeltaMovement(0.0, 0.0, 0.0)
@@ -94,6 +96,7 @@ class Clip : Module(CATEGORY, "clip", "Takes you through walls, floors and ceili
     // 26.3 kicks on 2 positions per client tick, so end the tick after each one
     private fun move(target: Vec3) {
         val player = mc.player!!
+        debug { "clip ${player.position()} -> $target" }
         repeat((player.position().distanceToSqr(target) / 99).toInt()) {
             player.connection.send(ServerboundMovePlayerPacket.StatusOnly(false, false))
         }

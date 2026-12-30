@@ -33,6 +33,7 @@ import org.joml.Vector3d
 import wallhalla.CATEGORY
 import wallhalla.beam
 import wallhalla.beamPosition
+import wallhalla.debug
 import wallhalla.horizontalDistance
 import wallhalla.positionHere
 import java.util.UUID
@@ -121,6 +122,7 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
         val old = traces[name]
         if (old != null && (old.source.live && !trace.source.live || trace.source.hint && !old.source.hint)) return
         if (trace.source != Source.SIGHT && name in visible) return
+        if (old?.source != trace.source) debug { "trace $name ${trace.source} ${trace.dimension.identifier()} ${trace.pos}" }
         traces[name] = trace
     }
 
@@ -150,7 +152,7 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
         val players = level.players().filter { it != mc.player && !it.isDeadOrDying }.associateBy { it.gameProfile.name }
         val gone = visible - players.keys
         visible = players.keys
-        for ((name, player) in players) put(name, Trace(Source.SIGHT, level.dimension(), player.position()))
+        for ([name, player] in players) put(name, Trace(Source.SIGHT, level.dimension(), player.position()))
         for (name in gone) {
             val last = traces[name]?.takeIf { it.source == Source.SIGHT } ?: continue
             traces[name] = if (level == this.level) leftView(level, last.pos!!) else Trace(Source.LAST_SEEN, last.dimension, last.pos)
@@ -161,11 +163,10 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
     // gone while standing in a portal = we know where they come out
     private fun leftView(level: Level, pos: Vec3): Trace {
         val here = level.dimension()
-        val block = level.getBlockState(BlockPos.containing(pos)).block
-        return when {
-            block == Blocks.NETHER_PORTAL && here == Level.OVERWORLD -> Trace(Source.PORTAL, Level.NETHER, pos.multiply(0.125, 1.0, 0.125))
-            block == Blocks.NETHER_PORTAL && here == Level.NETHER -> Trace(Source.PORTAL, Level.OVERWORLD, pos.multiply(8.0, 1.0, 8.0))
-            block == Blocks.END_PORTAL && here == Level.OVERWORLD -> Trace(Source.PORTAL, Level.END, Vec3(100.5, 49.0, 0.5))
+        return when (level.getBlockState(BlockPos.containing(pos)).block) {
+            Blocks.NETHER_PORTAL if here == Level.OVERWORLD -> Trace(Source.PORTAL, Level.NETHER, pos.multiply(0.125, 1.0, 0.125))
+            Blocks.NETHER_PORTAL if here == Level.NETHER -> Trace(Source.PORTAL, Level.OVERWORLD, pos.multiply(8.0, 1.0, 8.0))
+            Blocks.END_PORTAL if here == Level.OVERWORLD -> Trace(Source.PORTAL, Level.END, Vec3(100.5, 49.0, 0.5))
             else -> Trace(Source.LAST_SEEN, here, pos)
         }
     }
@@ -229,7 +230,6 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
 
     @EventHandler
     private fun onMessage(event: ReceiveMessageEvent) {
-        val level = mc.level ?: return
         val contents = event.message.contents as? TranslatableContents
         val args = contents?.args?.map { (it as? Component)?.string ?: it.toString() }.orEmpty()
         when {
@@ -243,9 +243,12 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
         }
     }
 
-    private fun keys(text: Component): List<String> {
-        val contents = text.contents as? TranslatableContents
-        return listOfNotNull(contents?.key) + contents?.args.orEmpty().filterIsInstance<Component>().flatMap(::keys) + text.siblings.flatMap(::keys)
+    private fun keys(text: Component): List<String> = buildList {
+        (text.contents as? TranslatableContents)?.let {
+            add(it.key)
+            it.args.filterIsInstance<Component>().forEach { arg -> addAll(keys(arg)) }
+        }
+        text.siblings.forEach { addAll(keys(it)) }
     }
 
     // melee = both are at the same spot, so one known position gives us the other
@@ -264,7 +267,7 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
         CHAT.find(text)?.let { match ->
             val name = match.groupValues[1] + match.groupValues[3]
             val message = match.groupValues[2] + match.groupValues[4]
-            val (x, y, z) = COORDS.find(message)?.destructured ?: return
+            val [x, y, z] = COORDS.find(message)?.destructured ?: return
             // "12:30:45" is no position
             if (abs(x.toInt()) < 100 && abs(z.toInt()) < 100) return
             val dimension = when {
@@ -276,7 +279,7 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
         }
     }
 
-    private fun shown() = traces.entries.mapNotNull { (name, trace) ->
+    private fun shown() = traces.entries.mapNotNull { [name, trace] ->
         val pos = trace.pos?.let { positionHere(it, trace.dimension) }
         if (pos == null || !trace.source.live && trace.age > maxAge.get() * 60) null else Triple(name, trace, pos)
     }.sortedBy { it.second.source }
@@ -291,14 +294,14 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
             event.renderer.box(box, Color(GREEN).a(40), GREEN, ShapeMode.Both, 0)
         }
         if (!beams.get()) return
-        for ((_, trace, pos) in shown()) if (trace.source != Source.SIGHT) event.beam(pos, color(trace.source), 0.2)
+        for ([_, trace, pos] in shown()) if (trace.source != Source.SIGHT) event.beam(pos, color(trace.source), 0.2)
     }
 
     @EventHandler
     private fun onRender2D(event: Render2DEvent) {
         val text = TextRenderer.get()
         val used = mutableListOf<Vector3d>()
-        for ((name, trace, pos) in shown()) {
+        for ([name, trace, pos] in shown()) {
             val spot = if (trace.source == Source.SIGHT) pos.add(0.0, 2.3, 0.0) else beamPosition(pos)
             val screen = Vector3d(spot.x, spot.y, spot.z)
             if (!NametagUtils.to2D(screen, 1.0, false)) continue
@@ -320,11 +323,11 @@ class PlayerTracker : Module(CATEGORY, "player-tracker", "Marks players, even fa
     }
 
     private fun list() {
-        for ((name, trace) in traces.entries.sortedBy { it.value.age }) {
+        for ([name, trace] in traces.entries.sortedBy { it.value.age }) {
             val pos = trace.pos?.takeIf { !trace.direction }?.let { "${it.x.toInt()} ${it.y.toInt()} ${it.z.toInt()} " }.orEmpty()
             info("$name: $pos${trace.dimension.identifier().path}, ${describe(name, trace)}")
         }
-        val unknown = mc.connection!!.onlinePlayers.map { it.profile.name } - traces.keys - mc.player!!.gameProfile.name
+        val unknown = mc.connection!!.onlinePlayers.map { it.profile.name }.filter { it !in traces && it != mc.player!!.gameProfile.name }
         if (unknown.isNotEmpty()) info("No trace yet: ${unknown.joinToString()}")
     }
 

@@ -16,7 +16,7 @@ class MoveFix : Module(CATEGORY, "move-fix", "Stops the \"Invalid move player pa
         sentPosition = false
     }
 
-    // lowest = after other modules changed or cancelled the packet
+    // lowest = after other modules changed or canceled the packet
     @EventHandler(priority = EventPriority.LOWEST)
     private fun onSend(event: PacketEvent.Send) {
         val packet = event.packet

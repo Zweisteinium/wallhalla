@@ -3,13 +3,14 @@
   "id": "wallhalla",
   "version": "${version}",
   "name": "Wallhalla",
-  "description": "Meteor addon that goes through walls and senses players.",
+  "description": "Meteor addon that goes through walls, senses players and scouts servers.",
   "authors": ["Zweisteinium"],
   "license": "GPL-3.0-only",
   "environment": "client",
   "entrypoints": {
     "meteor": ["wallhalla.Wallhalla"]
   },
+  "mixins": ["wallhalla.mixins.json"],
   "custom": {
     "meteor-client:color": "150,110,255"
   },

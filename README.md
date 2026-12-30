@@ -1,6 +1,6 @@
 # Wallhalla
 
-[Meteor](https://meteorclient.com) addon that goes through walls and senses players. One jar for Minecraft **26.3**, **26.4** and **26.4.1**.
+[Meteor](https://meteorclient.com) addon that goes through walls, senses players and scouts servers. One jar for Minecraft **26.3**, **26.4** and **26.4.1**.
 
 Only use it on servers that allow modded clients.
 
@@ -41,6 +41,23 @@ Green = in sight, yellow = live from the locator bar, gray = old trace.
 | Pets | Where their pet is |
 | Wither spawn, dragon death | Direction, from any distance |
 
+## Recon
+
+Opens a window with everything the server gives away. Fills up while you look at it, `Copy` takes it all as text. Only shows what it really found.
+
+| Info | Where it comes from |
+|---|---|
+| Software and version | `/version`, else the brand the server sends |
+| Real Minecraft version | The data pack handshake, or ViaVersion's own message |
+| Proxy and the servers behind it | Velocity and BungeeCord sign the brand, `/server` completes the names |
+| Plugins | Completing `/version`, plus the command list |
+| Mods and data packs | The handshake, plugin channels, advancements and custom content |
+| The server's own commands | Completing `/`, then each command for its subcommands |
+| Anti-cheat | How it numbers its pings: Grim, Vulcan, Karhu, Intave |
+| Rest | Hoster, resource pack, links, accounts, your rights, world age, spawn, border, players in creative or spectator, Bedrock players, live TPS |
+
+Completing is silent, nothing gets run. Only `/version` is, once for the server and with `plugin-versions` once per second for every plugin. Admins see that in the server log, so turn it off to stay quieter.
+
 ## Move Fix
 
 Stops the "Invalid move player packet received" kick that Meteor's `.vclip` and Criticals cause since 26.3 ([meteor-client#6733](https://github.com/MeteorDevelopment/meteor-client/issues/6733)). Just leave it on.
@@ -61,6 +78,8 @@ Needs **JDK 25**. The jar ends up in `build/libs`.
 ./gradlew runClient              # test client, singleplayer only
 ./gradlew runClient -Pmc=26.4.1  # same on another version
 ```
+
+Something doesn't work on a real server? Start with the Java argument `-Dwallhalla.debug=true`, then all raw data ends up in `logs/latest.log`, marked with `(Wallhalla)`. It contains server addresses, player names and chat, so look through it before you share it.
 
 ## License
 
