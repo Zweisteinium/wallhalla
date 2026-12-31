@@ -11,6 +11,7 @@ import wallhalla.modules.PortalDupe
 import wallhalla.modules.VillagerReroll
 import wallhalla.recon.Recon
 import wallhalla.recon.ServerTraces
+import wallhalla.seed.SeedCracker
 
 val CATEGORY = Category("Wallhalla")
 
@@ -21,6 +22,7 @@ class Wallhalla : MeteorAddon() {
         Modules.get().add(PlayerTracker())
         Modules.get().add(PortalDupe())
         Modules.get().add(Recon())
+        Modules.get().add(SeedCracker())
         Modules.get().add(VillagerReroll())
         MeteorClient.EVENT_BUS.subscribe(ServerTraces)
         MeteorClient.EVENT_BUS.subscribe(WaypointExtras)

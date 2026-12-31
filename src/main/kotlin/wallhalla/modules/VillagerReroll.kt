@@ -8,6 +8,7 @@ import meteordevelopment.meteorclient.settings.EnchantmentListSetting
 import meteordevelopment.meteorclient.settings.IntSetting
 import meteordevelopment.meteorclient.systems.modules.Module
 import meteordevelopment.meteorclient.utils.player.InvUtils
+import meteordevelopment.meteorclient.utils.player.Rotations
 import meteordevelopment.meteorclient.utils.world.BlockUtils
 import meteordevelopment.orbit.EventHandler
 import net.minecraft.client.gui.screens.inventory.MerchantScreen
@@ -16,6 +17,7 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.npc.villager.Villager
 import net.minecraft.world.entity.npc.villager.VillagerProfession
 import net.minecraft.world.item.Items
@@ -27,6 +29,9 @@ import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.Vec3
 import wallhalla.CATEGORY
 import wallhalla.debug
+
+// 5 seconds, then a drop counts as out of reach
+private const val FETCH_TICKS = 100
 
 // no lectern = no job, new lectern = new job with new books. only works as long as nobody traded with him
 class VillagerReroll : Module(CATEGORY, "villager-reroll", "Rerolls a librarian until he sells the book you want. Look at his lectern and turn it on.") {
@@ -42,6 +47,8 @@ class VillagerReroll : Module(CATEGORY, "villager-reroll", "Rerolls a librarian 
 
     private var lectern = BlockPos.ZERO
     private var villager: Villager? = null
+    private var home = Vec3.ZERO
+    private var walking = false
     private var rejected = false
     private var tries = 0
     private var wait = 0
@@ -51,6 +58,7 @@ class VillagerReroll : Module(CATEGORY, "villager-reroll", "Rerolls a librarian 
         lectern = (mc.hitResult as? BlockHitResult)?.blockPos?.immutable() ?: BlockPos.ZERO
         villager = mc.level!!.getEntitiesOfClass(Villager::class.java, AABB(lectern).inflate(4.0)) { !it.isBaby }
             .minByOrNull { it.distanceToSqr(Vec3.atCenterOf(lectern)) }
+        home = mc.player!!.position()
         rejected = false
         tries = 0
         wait = 0
@@ -60,6 +68,8 @@ class VillagerReroll : Module(CATEGORY, "villager-reroll", "Rerolls a librarian 
             villager == null -> stop("No villager within 4 blocks of the lectern.")
         }
     }
+
+    override fun onDeactivate() = stopWalking()
 
     private fun stop(reason: String) {
         error(reason)
@@ -71,6 +81,7 @@ class VillagerReroll : Module(CATEGORY, "villager-reroll", "Rerolls a librarian 
     @EventHandler
     private fun onTick(event: TickEvent.Pre) {
         val villager = villager!!
+        stopWalking()
         if (villager.isRemoved) return stop("The villager is gone.")
         if (--wait > 0) return
         val librarian = villager.villagerData.profession().`is`(VillagerProfession.LIBRARIAN)
@@ -85,14 +96,41 @@ class VillagerReroll : Module(CATEGORY, "villager-reroll", "Rerolls a librarian 
                 // no answer = out of reach, so try again
                 wait = 20
             }
-            state.canBeReplaced() && !librarian -> placeLectern()
+            state.canBeReplaced() && !librarian -> if (!fetchLectern()) placeLectern()
         }
+    }
+
+    // before placing the next one, that would push the dropped one out of reach
+    private fun fetchLectern(): Boolean {
+        val player = mc.player!!
+        val drop = mc.level!!.getEntitiesOfClass(ItemEntity::class.java, AABB(lectern).inflate(4.0, 1.0, 4.0)) {
+            it.item.`is`(Items.LECTERN) && it.tickCount < FETCH_TICKS
+        }.minByOrNull(player::distanceToSqr)
+        // standing in the lectern's spot blocks placing it
+        val back = player.distanceToSqr(home) < 0.25 && !player.boundingBox.intersects(AABB(lectern))
+        when {
+            drop == null && back -> return false
+            drop == null -> walkTo(home)
+            !player.boundingBox.inflate(1.0, 0.5, 1.0).intersects(drop.boundingBox) -> walkTo(drop.position())
+        }
+        return true
+    }
+
+    private fun walkTo(goal: Vec3) {
+        mc.player!!.yRot = Rotations.getYaw(goal).toFloat()
+        mc.options.keyUp.isDown = true
+        walking = true
+    }
+
+    private fun stopWalking() {
+        if (walking) mc.options.keyUp.isDown = false
+        walking = false
     }
 
     private fun placeLectern() {
         val item = InvUtils.findInHotbar(Items.LECTERN)
         if (!item.found()) {
-            if (++missing > 100) stop("No lectern in your hotbar. Stand closer to pick it up, or bring a few.")
+            if (++missing > 20) stop("No lectern left in your hotbar.")
             return
         }
         missing = 0

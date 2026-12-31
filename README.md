@@ -1,6 +1,6 @@
 # Wallhalla
 
-[Meteor](https://meteorclient.com) addon that goes through walls, senses players and scouts servers. One jar for Minecraft **26.3**, **26.4** and **26.4.1**.
+[Meteor](https://meteorclient.com) addon that goes through walls, senses players, scouts servers and cracks seeds. One jar for Minecraft **26.3**, **26.4** and **26.4.1**.
 
 Only use it on servers that allow modded clients.
 
@@ -53,7 +53,7 @@ Vanilla and Fabric servers only, Paper blocks it by default. Try it with sand fi
 
 Breaks and places a lectern until the librarian sells the book you want. Set `enchantments` and `max-price`, look at the lectern and turn it on. Then trade once, so he keeps it.
 
-Lock him in next to the lectern, stand close and bring a few lecterns and an axe. Doesn't work if somebody already traded with him.
+Lock him in next to the lectern, stand close and bring an axe. It walks to every lectern that drops and picks it up, a few spare ones still help. Doesn't work if somebody already traded with him.
 
 ## Recon
 
@@ -71,6 +71,14 @@ Opens a window with everything the server gives away. Fills up while you look at
 | Rest | Hoster, resource pack, links, accounts, your rights, world age, spawn, border, players in creative or spectator, Bedrock players, live TPS |
 
 Completing is silent, nothing gets run. Only `/version` is, once for the server and with `plugin-versions` once per second for every plugin. Admins see that in the server log, so turn it off to stay quieter.
+
+## Seed Cracker
+
+Calculates the world seed from bedrock. Leave it on while you play, visit the Nether and the Overworld, then open the module and press `Calculate`. Takes a few seconds in the background, `Copy` takes the seed.
+
+Needs 200 Nether chunks, with a low view distance you have to walk a bit. Collects from scratch when you join a server. A few missing bedrock blocks are fine.
+
+Doesn't work if the Nether there is older than 1.18, if a plugin changes the bedrock, or if Nether and Overworld have different seeds. Then it says so instead of showing a wrong seed.
 
 ## Move Fix
 
