@@ -41,6 +41,20 @@ Green = in sight, yellow = live from the locator bar, gray = old trace.
 | Pets | Where their pet is |
 | Wither spawn, dragon death | Direction, from any distance |
 
+## Portal Dupe
+
+Doubles falling blocks with an End portal: sand, gravel, concrete powder, anvils, the dragon egg. Shows green boxes where they have to be placed and places what you hold.
+
+Easiest at the exit portal in the End: build up 29 blocks next to it, everything comes out at the world spawn. In a stronghold the portal needs a solid block right below it, there it comes out on the End platform.
+
+Vanilla and Fabric servers only, Paper blocks it by default. Try it with sand first.
+
+## Villager Reroll
+
+Breaks and places a lectern until the librarian sells the book you want. Set `enchantments` and `max-price`, look at the lectern and turn it on. Then trade once, so he keeps it.
+
+Lock him in next to the lectern, stand close and bring a few lecterns and an axe. Doesn't work if somebody already traded with him.
+
 ## Recon
 
 Opens a window with everything the server gives away. Fills up while you look at it, `Copy` takes it all as text. Only shows what it really found.

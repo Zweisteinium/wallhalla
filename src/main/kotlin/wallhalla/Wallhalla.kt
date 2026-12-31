@@ -7,6 +7,8 @@ import meteordevelopment.meteorclient.systems.modules.Modules
 import wallhalla.modules.Clip
 import wallhalla.modules.MoveFix
 import wallhalla.modules.PlayerTracker
+import wallhalla.modules.PortalDupe
+import wallhalla.modules.VillagerReroll
 import wallhalla.recon.Recon
 import wallhalla.recon.ServerTraces
 
@@ -17,7 +19,9 @@ class Wallhalla : MeteorAddon() {
         Modules.get().add(Clip())
         Modules.get().add(MoveFix())
         Modules.get().add(PlayerTracker())
+        Modules.get().add(PortalDupe())
         Modules.get().add(Recon())
+        Modules.get().add(VillagerReroll())
         MeteorClient.EVENT_BUS.subscribe(ServerTraces)
         MeteorClient.EVENT_BUS.subscribe(WaypointExtras)
     }
